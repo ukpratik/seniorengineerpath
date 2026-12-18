@@ -76,6 +76,8 @@ import androidx.compose.ui.platform.LocalContext
 import io.github.ukpratik.seniorpath.ui.links.issueUrl
 import io.github.ukpratik.seniorpath.ui.links.lessonUrl
 import io.github.ukpratik.seniorpath.review.findActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.ukpratik.seniorpath.ui.links.shareLesson
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Button
@@ -272,6 +274,8 @@ private fun DoneButton(
 ) {
     val scope = rememberCoroutineScope()
     val activity = LocalContext.current.findActivity()
+    // This lesson's own lifecycle (its back-stack entry, capped by the activity): RESUMED only while it is on screen.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val done = lesson.id in progress.done
     val next = progress.activePath(manifest)?.let { p ->
         val steps = p.steps.filter { manifest.topics[it]?.written == true }
@@ -300,8 +304,11 @@ private fun DoneButton(
                     } else {
                         snackbar.showSnackbar(doneMsg)
                         // After the "done" feedback has shown, a natural pause: maybe Google Play's rating dialog
-                        // (Play build only, rules in ReviewPromptPolicy). Leaving the lesson cancels it.
-                        container.review.onLessonCompleted(activity, s.done.size)
+                        // (Play build only, rules in ReviewPromptPolicy). Leaving the lesson cancels it, and
+                        // so does Home, a link or the share sheet: only while this lesson is on screen.
+                        container.review.onLessonCompleted(activity, s.done.size) {
+                            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                        }
                     }
                 }
             }

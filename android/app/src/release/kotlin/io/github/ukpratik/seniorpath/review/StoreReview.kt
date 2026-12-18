@@ -7,8 +7,12 @@ import androidx.compose.runtime.Composable
 
 const val STORE_REVIEW_AVAILABLE = false
 
+/** Nothing to prepare outside the Play build. */
 @Suppress("UNUSED_PARAMETER", "RedundantSuspendModifier")
-suspend fun launchStoreReview(activity: Activity) = Unit
+suspend fun requestStoreReview(activity: Activity): Any = Unit
+
+@Suppress("UNUSED_PARAMETER", "RedundantSuspendModifier")
+suspend fun showStoreReview(activity: Activity, ticket: Any) = Unit
 
 @Suppress("UNUSED_PARAMETER")
 @Composable

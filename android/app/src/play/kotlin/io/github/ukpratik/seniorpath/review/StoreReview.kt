@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
+import com.google.android.play.core.review.ReviewInfo
 import com.google.android.play.core.review.ReviewManagerFactory
 import io.github.ukpratik.seniorpath.R
 
@@ -32,13 +33,14 @@ import io.github.ukpratik.seniorpath.R
 const val STORE_REVIEW_AVAILABLE = true
 
 /**
- * Google's in-app review flow. It never tells us whether a dialog showed or the reader rated, and completes the same
- * either way, so there is nothing to report back. Errors are thrown to [ReviewPrompter], which swallows them.
+ * Google's in-app review flow, in two steps so [ReviewPrompter] can check the lesson is still on screen in between.
+ * It never tells us whether a dialog showed or the reader rated, and completes the same either way, so there is nothing
+ * to report back. Errors are thrown to [ReviewPrompter], which swallows them.
  */
-suspend fun launchStoreReview(activity: Activity) {
-    val manager = ReviewManagerFactory.create(activity)
-    val info = manager.requestReview()
-    manager.launchReview(activity, info)
+suspend fun requestStoreReview(activity: Activity): Any = ReviewManagerFactory.create(activity).requestReview()
+
+suspend fun showStoreReview(activity: Activity, ticket: Any) {
+    ReviewManagerFactory.create(activity).launchReview(activity, ticket as ReviewInfo)
 }
 
 /** "Rate on Google Play" in Progress → About: the store page, in the Play Store app if there is one, else the web. */

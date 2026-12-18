@@ -24,12 +24,23 @@ class ReviewPrompterTest {
     private val activity: Activity = Robolectric.buildActivity(Activity::class.java).get()
     private var now = Instant.parse("2026-12-18T10:00:00Z")
     private val policy get() = ReviewPromptPolicy(Clock.fixed(now, ZoneOffset.UTC))
+    private var requests = 0
     private var launches = 0
+    private var onScreen = true
 
-    private fun prompter(fail: Boolean = false) = ReviewPrompter(settings, policy, enabled = true) {
-        launches++
-        if (fail) error("Play Store missing")
-    }
+    /** Fake Play flow; [leaveWhilePreparing] is the reader pressing Home while Play prepares the dialog. */
+    private fun prompter(fail: Boolean = false, leaveWhilePreparing: Boolean = false) = ReviewPrompter(
+        settings, policy, enabled = true,
+        request = {
+            requests++
+            if (fail) error("Play Store missing")
+            if (leaveWhilePreparing) onScreen = false
+            "ticket"
+        },
+        show = { _, ticket -> check(ticket == "ticket"); launches++ },
+    )
+
+    private suspend fun ReviewPrompter.complete(lessons: Int) = onLessonCompleted(activity, lessons) { onScreen }
 
     @Before
     fun clean() = runBlocking { settings.setReviewState(ReviewState()) }
@@ -37,10 +48,10 @@ class ReviewPrompterTest {
     @Test
     fun `asks once a session, from the second lesson, and stores the ask`() = runBlocking {
         val p = prompter()
-        p.onLessonCompleted(activity, 1)
+        p.complete(1)
         assertThat(launches).isEqualTo(0)
-        p.onLessonCompleted(activity, 2)
-        p.onLessonCompleted(activity, 3)
+        p.complete(2)
+        p.complete(3)
         assertThat(launches).isEqualTo(1)
         assertThat(settings.reviewState().askCount).isEqualTo(1)
         assertThat(settings.reviewState().lastAskEpochDay).isEqualTo(policy.today())
@@ -48,32 +59,54 @@ class ReviewPrompterTest {
 
     @Test
     fun `a new session the same day does not ask, the next day does`() = runBlocking {
-        prompter().onLessonCompleted(activity, 2)
-        prompter().onLessonCompleted(activity, 3)
+        prompter().complete(2)
+        prompter().complete(3)
         assertThat(launches).isEqualTo(1)
         now = now.plusSeconds(86_400)
-        prompter().onLessonCompleted(activity, 4)
+        prompter().complete(4)
         assertThat(launches).isEqualTo(2)
     }
 
     @Test
     fun `failures are silent`() = runBlocking {
-        prompter(fail = true).onLessonCompleted(activity, 2)
+        prompter(fail = true).complete(2)
+        assertThat(requests).isEqualTo(1)
+        assertThat(launches).isEqualTo(0)
+    }
+
+    @Test
+    fun `does not ask, or use up an ask, while the lesson is not on screen`() = runBlocking {
+        onScreen = false // Home pressed, or a link or the share sheet open, while the done message showed
+        val p = prompter()
+        p.complete(3)
+        assertThat(requests).isEqualTo(0)
+        assertThat(settings.reviewState()).isEqualTo(ReviewState())
+        onScreen = true // back on the lesson: the next lesson done may still ask in this session
+        p.complete(4)
         assertThat(launches).isEqualTo(1)
+    }
+
+    @Test
+    fun `no dialog over another screen when the reader left while Play prepared it`() = runBlocking {
+        prompter(leaveWhilePreparing = true).complete(3)
+        assertThat(requests).isEqualTo(1)
+        assertThat(launches).isEqualTo(0)
     }
 
     @Test
     fun `tapping Rate on Google Play stops the prompts`() = runBlocking {
         val p = prompter()
         p.onRateTapped()
-        p.onLessonCompleted(activity, 5)
+        p.complete(5)
         assertThat(launches).isEqualTo(0)
         assertThat(settings.reviewState().rateTappedManually).isTrue()
     }
 
     @Test
     fun `does nothing outside the Play build`() = runBlocking {
-        ReviewPrompter(settings, policy, enabled = false) { launches++ }.onLessonCompleted(activity, 5)
+        ReviewPrompter(settings, policy, enabled = false, request = { requests++ }, show = { _, _ -> launches++ })
+            .onLessonCompleted(activity, 5)
+        assertThat(requests).isEqualTo(0)
         assertThat(launches).isEqualTo(0)
         assertThat(STORE_REVIEW_AVAILABLE).isFalse() // unit tests run on debug, which has the no-op
     }

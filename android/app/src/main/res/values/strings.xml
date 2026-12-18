@@ -226,7 +226,7 @@
     <!-- Licences -->
     <string name="licences_title">Licences and credits</string>
     <string name="licence_content_title">Lessons and diagrams</string>
-    <string name="licence_content_body">© 2026 Pratik Ukey. Licensed under Creative Commons BY-NC-SA 4.0: you may share and adapt them for non-commercial use, with credit to SeniorPath (seniorpath.dev), under the same licence.</string>
+    <string name="licence_content_body">© 2026 Pratik Ukey. Licensed under Creative Commons BY-NC-SA 4.0: you may share and adapt them for non-commercial use, with credit to SeniorPath (https://ukpratik.github.io/seniorengineerpath/), under the same licence.</string>
     <string name="licence_code_title">App and website code</string>
     <string name="licence_code_body">© 2026 Pratik Ukey. MIT licence. The source is on GitHub: ukpratik/seniorengineerpath.</string>
     <string name="licence_libraries">Open-source libraries</string>

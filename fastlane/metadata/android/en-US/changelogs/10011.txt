@@ -1,0 +1,1 @@
+Lesson share links and "Report a mistake" now point to the website at ukpratik.github.io/seniorengineerpath. Google Play version only: after you finish a few lessons, Google Play may ask you for a rating (at most once a day, and never after you use "Rate on Google Play" in Progress).

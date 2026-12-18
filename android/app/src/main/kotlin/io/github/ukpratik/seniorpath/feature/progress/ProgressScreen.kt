@@ -34,6 +34,7 @@ import io.github.ukpratik.seniorpath.AppContainer
 import io.github.ukpratik.seniorpath.BuildConfig
 import io.github.ukpratik.seniorpath.R
 import io.github.ukpratik.seniorpath.data.ThemeMode
+import io.github.ukpratik.seniorpath.review.RateOnPlayRow
 import io.github.ukpratik.seniorpath.ui.components.ScreenTitle
 import io.github.ukpratik.seniorpath.ui.components.rememberLoaded
 import io.github.ukpratik.seniorpath.ui.components.rememberProgress
@@ -201,6 +202,8 @@ fun ProgressScreen(container: AppContainer, onLicences: () -> Unit, onLesson: (S
                 Text(stringResource(R.string.about_row), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
                 Icon(painterResource(R.drawable.ic_chev_right), contentDescription = null, tint = scheme.onSurfaceVariant)
             }
+            // Google Play build only (empty elsewhere). Using it means we never show the rating prompt again.
+            RateOnPlayRow(onTapped = { scope.launch { container.review.onRateTapped() } })
             Text(
                 stringResource(R.string.version, BuildConfig.VERSION_NAME, manifest?.contentHash.orEmpty()),
                 style = MaterialTheme.typography.bodySmall,

@@ -21,6 +21,8 @@ robolectric = "4.17"
 androidxTestCore = "1.7.0"
 browser = "1.9.0"
 profileinstaller = "1.4.1"
+# Google Play in-app review: the Play build only (playImplementation), never the F-Droid release
+playReview = "2.0.2"
 # Baseline profile + start-up benchmark (:baselineprofile, A8); device-only, never in the unit-test run
 benchmark = "1.5.0"
 uiautomator = "2.4.0"
@@ -51,6 +53,7 @@ truth = { module = "com.google.truth:truth", version.ref = "truth" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidxTestCore" }
 androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "profileinstaller" }
 androidx-benchmark-macro = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }

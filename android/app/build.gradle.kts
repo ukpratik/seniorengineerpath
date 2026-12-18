@@ -12,10 +12,10 @@ android {
     defaultConfig {
         applicationId = "io.github.ukpratik.seniorpath" // F-Droid and sideload; the Play build adds ".play" (D-042)
         // versionCode = MAJOR × 10000 + MINOR × 100 + PATCH, as in the other apps.
-        versionCode = 10010
-        versionName = "1.0.10"
+        versionCode = 10011
+        versionName = "1.0.11"
         // Lesson share links and "Report a mistake" (src/config.ts SITE.url and SITE.repo).
-        buildConfigField("String", "SITE_URL", "\"https://seniorpath.dev\"")
+        buildConfigField("String", "SITE_URL", "\"https://ukpratik.github.io/seniorengineerpath/\"")
         buildConfigField("String", "REPO", "\"ukpratik/seniorengineerpath\"")
     }
 
@@ -58,6 +58,7 @@ android {
         create("play") {
             initWith(getByName("release"))
             applicationIdSuffix = ".play"
+            proguardFile("proguard-play.pro")
             matchingFallbacks += "release"
             signingConfig = signingConfigs.findByName("play")
         }
@@ -99,6 +100,9 @@ aboutLibraries {
     license {
         strictMode = com.mikepenz.aboutlibraries.plugin.StrictMode.FAIL
         allowedLicenses.addAll("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "OFL-1.1", "ISC")
+        // Google's own terms, allowed only for the Play build's in-app review libraries (never in the F-Droid release).
+        allowedLicensesMap.put("ASDKL", listOf("com.google.android.gms:play-services-basement", "com.google.android.gms:play-services-tasks"))
+        allowedLicensesMap.put("PCSDKToS", listOf("com.google.android.play:core-common", "com.google.android.play:review", "com.google.android.play:review-ktx"))
     }
 }
 
@@ -117,6 +121,9 @@ dependencies {
     baselineProfile(project(":baselineprofile"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
+
+    // Google Play in-app review, in the Play build only (src/play). The F-Droid / GitHub release has no Google code.
+    "playImplementation"(libs.play.review.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.truth)

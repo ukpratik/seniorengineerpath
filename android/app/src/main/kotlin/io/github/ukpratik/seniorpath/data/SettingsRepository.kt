@@ -1,13 +1,17 @@
 package io.github.ukpratik.seniorpath.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import io.github.ukpratik.seniorpath.review.ReviewState
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
@@ -24,6 +28,11 @@ class SettingsRepository(private val context: Context) {
     private val themeKey = stringPreferencesKey("theme")
     private val spotKey = stringPreferencesKey("reading_spot")
     private val seenKey = stringSetPreferencesKey("seen_lessons")
+
+    // Rating prompt (Play build only; the other builds never write these). Lessons completed come from the progress.
+    private val lastReviewAskKey = longPreferencesKey("lastReviewAskEpochDay")
+    private val reviewAskCountKey = intPreferencesKey("reviewAskCount")
+    private val rateTappedKey = booleanPreferencesKey("rateTappedManually")
 
     val theme: Flow<ThemeMode> = context.settingsStore.data.map { prefs ->
         prefs[themeKey]?.let { saved -> ThemeMode.entries.firstOrNull { it.name == saved } } ?: ThemeMode.SYSTEM
@@ -60,5 +69,17 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun markLessonsSeen(current: List<String>) {
         context.settingsStore.edit { prefs -> prefs[seenKey] = current.toSet() }
+    }
+
+    suspend fun reviewState(): ReviewState = context.settingsStore.data.first().let { p ->
+        ReviewState(p[lastReviewAskKey], p[reviewAskCountKey] ?: 0, p[rateTappedKey] ?: false)
+    }
+
+    suspend fun setReviewState(state: ReviewState) {
+        context.settingsStore.edit { p ->
+            state.lastAskEpochDay?.let { p[lastReviewAskKey] = it } ?: p.remove(lastReviewAskKey)
+            p[reviewAskCountKey] = state.askCount
+            p[rateTappedKey] = state.rateTappedManually
+        }
     }
 }

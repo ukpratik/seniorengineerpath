@@ -75,6 +75,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalContext
 import io.github.ukpratik.seniorpath.ui.links.issueUrl
 import io.github.ukpratik.seniorpath.ui.links.lessonUrl
+import io.github.ukpratik.seniorpath.review.findActivity
 import io.github.ukpratik.seniorpath.ui.links.shareLesson
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Button
@@ -256,7 +257,10 @@ private fun updatedSinceDone(lesson: Lesson, progress: ProgressState): Boolean {
     return revised > doneAt.take(10)
 }
 
-/** Mark as done (US-009), at the end of the lesson as on the site. The fifth lesson done suggests an export, once. */
+/**
+ * Mark as done (US-009), at the end of the lesson as on the site. The fifth lesson done suggests an export, once.
+ * In the Play build, the done message may be followed by Google Play's rating dialog (ReviewPrompter).
+ */
 @Composable
 private fun DoneButton(
     lesson: Lesson,
@@ -267,6 +271,7 @@ private fun DoneButton(
     onProgress: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val activity = LocalContext.current.findActivity()
     val done = lesson.id in progress.done
     val next = progress.activePath(manifest)?.let { p ->
         val steps = p.steps.filter { manifest.topics[it]?.written == true }
@@ -294,6 +299,9 @@ private fun DoneButton(
                         if (r == SnackbarResult.ActionPerformed) onProgress()
                     } else {
                         snackbar.showSnackbar(doneMsg)
+                        // After the "done" feedback has shown, a natural pause: maybe Google Play's rating dialog
+                        // (Play build only, rules in ReviewPromptPolicy). Leaving the lesson cancels it.
+                        container.review.onLessonCompleted(activity, s.done.size)
                     }
                 }
             }

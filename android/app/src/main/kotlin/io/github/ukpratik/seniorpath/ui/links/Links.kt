@@ -37,8 +37,8 @@ class CustomTabsUriHandler(private val context: Context, private val toolbar: In
     }
 }
 
-/** The lesson's page on the website. */
-fun lessonUrl(slug: String): String = "${BuildConfig.SITE_URL}/learn/$slug"
+/** The lesson's page on the website (SITE_URL may end in a slash; the site routes have none at the end). */
+fun lessonUrl(slug: String): String = "${BuildConfig.SITE_URL.trimEnd('/')}/learn/$slug"
 
 /** The GitHub issue form for a content mistake, filled in as the site's issueUrl() does (src/config.ts). */
 fun issueUrl(lessonId: String, pageUrl: String): String {
